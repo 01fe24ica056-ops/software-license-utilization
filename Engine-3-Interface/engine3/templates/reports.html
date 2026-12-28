@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Utilization Reports - LicenseHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/reports.css') }}">
+
+    <style>
+        .report-filters {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin: 22px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .report-button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #174a85;
+            color: white;
+            cursor: pointer;
+            margin-top: 18px;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .reset-button {
+            background: #64748b;
+        }
+
+        .export-button {
+            background: #15803d;
+        }
+
+        .report-section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-top: 22px;
+            overflow-x: auto;
+        }
+
+        .report-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .report-section th,
+        .report-section td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .report-section th {
+            background: #eef2f7;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    {% include '_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <h1>Utilization Reports</h1>
+                <p>Software License Utilization Reporting System</p>
+            </div>
+
+            <span class="user-label">
+                {{ session.get('role') }}
+            </span>
+
+        </header>
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome">
+
+            <h2>
+                {% if session.get('role') == 'Department Head' %}
+                    Department Utilization Reports
+                {% elif session.get('role') == 'Management' %}
+                    Management Reports
+                {% else %}
+                    Overall License Utilization Reports
+                {% endif %}
+            </h2>
+
+            <p>
+                View and monitor software license usage,
+                availability, utilization and expenditure.
+            </p>
+
+        </section>
+
+        <!-- REPORT FILTERS -->
+        <section class="report-filters">
+
+            <h2>Report Filters</h2>
+
+            <p>Select the required filters to prepare a report.</p>
+
+            <form method="GET" action="{{ url_for('engine3.reports') }}">
+
+                <div class="filter-grid">
+
+                    <!-- REPORT TYPE -->
+                    <div class="filter-group">
+
+                        <label for="report_type">Report Type</label>
+
+                        <select name="report_type" id="report_type">
+
+                            <option value="all"
+                                {% if report_filters.report_type == 'all' %}selected{% endif %}>
+                                All Reports
+                            </option>
+
+                            <option value="utilization"
+                                {% if report_filters.report_type == 'utilization' %}selected{% endif %}>
+                                Utilization Report
+                            </option>
+
+                            <option value="unused"
+                                {% if report_filters.report_type == 'unused' %}selected{% endif %}>
+                                Unused License Report
+                            </option>
+
+                            <option value="underutilized"
+                                {% if report_filters.report_type == 'underutilized' %}selected{% endif %}>
+                                Under-Utilized Report
+                            </option>
+
+                            <option value="expenditure"
+                                {% if report_filters.report_type == 'expenditure' %}selected{% endif %}>
+                                Expenditure Report
+                            </option>
+
+                            <option value="expiry"
+                                {% if report_filters.report_type == 'expiry' %}selected{% endif %}>
+                                Expiry Report
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- FROM DATE -->
+                    <div class="filter-group">
+
+                        <label for="from_date">From Date</label>
+
+                        <input
+                            type="date"
+                            name="from_date"
+                            id="from_date"
+                            value="{{ report_filters.from_date }}"
+                        >
+
+                    </div>
+
+                    <!-- TO DATE -->
+                    <div class="filter-group">
+
+                        <label for="to_date">To Date</label>
+
+                        <input
+                            type="date"
+                            name="to_date"
+                            id="to_date"
+                            value="{{ report_filters.to_date }}"
+                        >
+
+                    </div>
+
+                    <!-- DEPARTMENT -->
+                    {% if session.get('role') != 'Department Head' %}
+
+                    <div class="filter-group">
+
+                        <label for="department">Department</label>
+
+                        <select name="department" id="department">
+
+                            <option value="all"
+                                {% if report_filters.department == 'all' %}selected{% endif %}>
+                                All Departments
+                            </option>
+
+                            {% for dept in departments %}
+                                <option value="{{ dept.department_name }}"
+                                    {% if report_filters.department == dept.department_name %}selected{% endif %}>
+                                    {{ dept.department_name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    {% endif %}
+
+                    <!-- SOFTWARE -->
+                    <div class="filter-group">
+
+                        <label for="software">Software</label>
+
+                        <select name="software" id="software">
+
+                            <option value="all"
+                                {% if report_filters.software == 'all' %}selected{% endif %}>
+                                All Software
+                            </option>
+
+                            {% for sw in software_names %}
+                                <option value="{{ sw }}"
+                                    {% if report_filters.software == sw %}selected{% endif %}>
+                                    {{ sw }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- GENERATE REPORT -->
+                <button type="submit" class="report-button">
+                    Generate Report
+                </button>
+
+                <!-- RESET FILTERS -->
+                <a href="{{ url_for('engine3.reports') }}"
+                   class="report-button reset-button">
+                    Reset Filters
+                </a>
+
+                <!-- EXPORT TO EXCEL -->
+                <a href="{{ url_for('engine3.export_excel', **report_filters) }}"
+                   class="report-button export-button">
+                    Export to Excel
+                </a>
+
+            </form>
+
+            <!-- VALIDATION ERROR -->
+            {% if report_error %}
+
+                <div class="error-message">
+                    {{ report_error }}
+                </div>
+
+            {% endif %}
+
+            <!-- FILTER SUCCESS MESSAGE -->
+            {% if request.args and not report_error %}
+
+                <div class="success-message">
+                    Report generated for {{ summary.total_licenses }} matching license record(s).
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Purchased Licenses</h3>
+                <p>{{ summary.total_purchased }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Licenses Actually in Use</h3>
+                <p>{{ summary.total_in_use }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Unused Licenses</h3>
+                <p>{{ summary.total_unused }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Overall Utilization</h3>
+                <p>{{ summary.overall_utilization_percentage }}%</p>
+            </div>
+
+        </section>
+
+        {% if report_filters.report_type in ['all', 'utilization', 'expiry'] %}
+        <!-- LICENSE UTILIZATION SUMMARY -->
+        <section class="report-section">
+
+            <h2>License Utilization Summary</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Software Name</th>
+                        <th>Department</th>
+                        <th>Purchased</th>
+                        <th>Assigned</th>
+                        <th>Actually in Use</th>
+                        <th>Available</th>
+                        <th>Reporting Period</th>
+                        <th>Utilization (%)</th>
+                        <th>Expiry Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in report_records %}
+                    <tr>
+                        <td>{{ item.software_name }}</td>
+                        <td>{{ item.department or 'Unassigned' }}</td>
+                        <td>{{ item.quantity_purchased }}</td>
+                        <td>{{ item.quantity_assigned }}</td>
+                        <td>
+                            {% if not item.reporting_period %}
+                                No usage data
+                            {% elif not item.usage_data_complete %}
+                                {{ item.quantity_in_use }} (Incomplete)
+                            {% else %}
+                                {{ item.quantity_in_use }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.available_licenses }}</td>
+                        <td>{{ item.reporting_period or 'N/A' }}</td>
+                        <td>{{ "%.2f"|format(item.utilization_percentage) }}%</td>
+                        <td>{{ item.expiry_label }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">
+                            No license records match the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </section>
+        {% endif %}
+
+        {% if report_filters.report_type in ['all', 'unused', 'underutilized'] %}
+        <!-- UNUSED AND UNDER-UTILIZED LICENSES -->
+        <section class="report-section">
+
+            <h2>Unused and Under-Utilized Licenses (&lt; 50% Threshold)</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Software Name</th>
+                        <th>Department</th>
+                        <th>Purchased</th>
+                        <th>Actually in Use</th>
+                        <th>Unused Licenses</th>
+                        <th>Utilization (%)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in unused_and_underutilized %}
+                    <tr>
+                        <td>{{ item.software_name }}</td>
+                        <td>{{ item.department or 'Unassigned' }}</td>
+                        <td>{{ item.quantity_purchased }}</td>
+                        <td>{{ item.quantity_in_use }}</td>
+                        <td>{{ item.unused_licenses }}</td>
+                        <td>{{ "%.2f"|format(item.utilization_percentage) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            No unused or under-utilized licenses found for the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </section>
+        {% endif %}
+
+        {% if report_filters.report_type in ['all', 'expenditure'] %}
+        <!-- LICENSE EXPENDITURE SUMMARY -->
+        <section class="report-section">
+
+            <h2>License Expenditure Summary (Total: ₹{{ "{:,.2f}".format(summary.total_expenditure) }})</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Software Name</th>
+                        <th>Vendor</th>
+                        <th>Purchased Licenses</th>
+                        <th>Cost per License (₹)</th>
+                        <th>Total Expenditure (₹)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in report_records %}
+                    <tr>
+                        <td>{{ item.software_name }}</td>
+                        <td>{{ item.vendor }}</td>
+                        <td>{{ item.quantity_purchased }}</td>
+                        <td>{{ "{:,.2f}".format(item.cost_per_license) }}</td>
+                        <td>{{ "{:,.2f}".format(item.cost) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            No expenditure records match the selected filters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </section>
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

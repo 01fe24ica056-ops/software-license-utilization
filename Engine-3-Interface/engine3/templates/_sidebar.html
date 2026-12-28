@@ -1,0 +1,63 @@
+<aside class="sidebar">
+    <h2>SL LicenseHub</h2>
+
+    <nav>
+        <a href="{{ url_for('engine3.dashboard') }}"
+           class="{% if active_page == 'dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+
+        {% if session.get('role') in ['Administrator', 'License Manager'] %}
+            <a href="{{ url_for('engine3.software') }}"
+               class="{% if active_page == 'software' %}active{% endif %}">
+                Software Management
+            </a>
+
+            <a href="{{ url_for('engine3.license_page') }}"
+               class="{% if active_page == 'licenses' %}active{% endif %}">
+                License Management
+            </a>
+
+            <a href="{{ url_for('engine3.assignments') }}"
+               class="{% if active_page == 'assignments' %}active{% endif %}">
+                License Assignments
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('engine3.usage') }}"
+           class="{% if active_page == 'usage' %}active{% endif %}">
+            Usage Tracking
+        </a>
+
+        <a href="{{ url_for('engine3.reports') }}"
+           class="{% if active_page == 'reports' %}active{% endif %}">
+            Utilization Reports
+        </a>
+
+        <a href="{{ url_for('engine3.departments') }}"
+           class="{% if active_page == 'departments' %}active{% endif %}">
+            Department Report
+        </a>
+
+        <a href="{{ url_for('engine3.expiry') }}"
+           class="{% if active_page == 'expiry' %}active{% endif %}">
+            Expiry Tracking
+        </a>
+
+        {% if session.get('role') == 'Administrator' %}
+            <a href="{{ url_for('engine3.employees') }}"
+               class="{% if active_page == 'employees' %}active{% endif %}">
+                Employees &amp; Depts
+            </a>
+
+            <a href="{{ url_for('engine3.users') }}"
+               class="{% if active_page == 'users' %}active{% endif %}">
+                User Management
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('engine3.logout') }}" class="logout">
+            Logout
+        </a>
+    </nav>
+</aside>

@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Software - LicenseHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/software.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    {% include '_sidebar.html' %}
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit Software</h1>
+                <p>Update software information</p>
+            </div>
+
+            <span class="user-label">
+                {{ session.get('role') }}
+            </span>
+        </header>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- EDIT FORM -->
+        <section class="form-card">
+
+            <h2>Update Software Details</h2>
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label>Software Name</label>
+                    <input type="text"
+                           name="software_name"
+                           value="{{ record.name }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Software Vendor</label>
+                    <input type="text"
+                           name="vendor"
+                           value="{{ record.vendor }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Software Version</label>
+                    <input type="text"
+                           name="version"
+                           value="{{ record.version }}"
+                           placeholder="Enter software version">
+                </div>
+
+                <div class="form-group">
+                    <label>Software Category</label>
+
+                    <select name="category" required>
+                        <option value="Operating System"
+                            {% if record.category == 'Operating System' %}selected{% endif %}>
+                            Operating System
+                        </option>
+
+                        <option value="Development Tools"
+                            {% if record.category == 'Development Tools' %}selected{% endif %}>
+                            Development Tools
+                        </option>
+
+                        <option value="Office Software"
+                            {% if record.category == 'Office Software' %}selected{% endif %}>
+                            Office Software
+                        </option>
+
+                        <option value="Security Software"
+                            {% if record.category == 'Security Software' %}selected{% endif %}>
+                            Security Software
+                        </option>
+
+                        <option value="Other"
+                            {% if record.category == 'Other' %}selected{% endif %}>
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description</label>
+
+                    <textarea name="description"
+                              placeholder="Enter software description">{{ record.description }}</textarea>
+                </div>
+
+                <button type="submit">Update Software</button>
+
+                <a href="{{ url_for('engine3.software') }}">Cancel</a>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

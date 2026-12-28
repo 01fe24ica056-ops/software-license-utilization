@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit License - LicenseHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/license.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Edit License</h1>
+                <p>Update software license details</p>
+            </div>
+
+            <span class="user-label">{{ session.get('role') }}</span>
+        </header>
+
+        <section class="form-card">
+            <h2>Update License Details</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST"
+                  action="{{ url_for('engine3.edit_license', license_id=record.id) }}">
+
+                <div class="form-group">
+                    <label>Software Product</label>
+                    <select name="product_id" required>
+                        {% for product in software_products %}
+                            <option value="{{ product.id }}"
+                                {% if record.product_id == product.id %}selected{% endif %}>
+                                {{ product.name }} ({{ product.vendor }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>License Type</label>
+                    <select name="license_type" required>
+                        {% for option in ['Single User', 'Multi User', 'Enterprise', 'Subscription', 'Perpetual'] %}
+                            <option value="{{ option }}"
+                                {% if record.license_type == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>License Key / Agreement ID</label>
+                    <input type="text" name="license_reference"
+                           value="{{ record.license_reference }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Total Purchased Licenses (Active Assigned: {{ record.assigned }})</label>
+                    <input type="number" name="purchased" min="1"
+                           value="{{ record.purchased }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Total Cost (₹)</label>
+                    <input type="number" name="cost" min="0" step="0.01"
+                           value="{{ '%.2f'|format(record.cost or 0) }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Purchase Date</label>
+                    <input type="date" name="purchase_date"
+                           value="{{ record.purchase_date or '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" name="expiry_date"
+                           value="{{ record.expiry_date or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>License Status</label>
+                    <select name="status" required>
+                        {% for option in ['Active', 'Expired', 'Pending'] %}
+                            <option value="{{ option }}"
+                                {% if record.status == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit">Update License</button>
+
+                <a href="{{ url_for('engine3.license_page') }}">Cancel</a>
+
+            </form>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

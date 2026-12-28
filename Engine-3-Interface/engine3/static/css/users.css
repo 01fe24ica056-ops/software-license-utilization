@@ -1,0 +1,98 @@
+
+/* User Management Page */
+
+.user-form-card,
+.user-table-card {
+    background: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.user-form-card h2,
+.user-table-card h2 {
+    margin-bottom: 22px;
+    color: #26344a;
+}
+
+.user-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #344054;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #3975d7;
+}
+
+.user-form-card button {
+    margin-top: 22px;
+    padding: 12px 25px;
+    background: #245fba;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.user-form-card button:hover {
+    background: #194b98;
+}
+
+.user-table-card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.user-table-card th,
+.user-table-card td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e8eaf0;
+}
+
+.user-table-card th {
+    background: #f4f6fa;
+    color: #344054;
+}
+
+.user-table-card td {
+    color: #667085;
+}
+
+@media (max-width: 768px) {
+    .user-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-table-card {
+        overflow-x: auto;
+    }
+}

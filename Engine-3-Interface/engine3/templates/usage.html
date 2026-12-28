@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usage Tracking - LicenseHub</title>
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/license.css') }}">
+</head>
+<body>
+<div class="dashboard-container">
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Usage Tracking</h1>
+                <p>Record and review actual software license usage across assignments</p>
+            </div>
+            <span class="user-label">{{ session.get('role') }}</span>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if can_edit_usage %}
+        <section class="form-card">
+            <h2>Record Usage Data</h2>
+            <form method="POST" action="{{ url_for('engine3.usage') }}">
+                <div class="form-group">
+                    <label>Select Active Assignment</label>
+                    <select name="assignment_id" required>
+                        <option value="">Select Assignment</option>
+                        {% for item in active_assignments %}
+                            <option value="{{ item.assignment_id }}">
+                                ID {{ item.assignment_id }} - {{ item.product_name }} ({{ item.assigned_to }}) - Assigned: {{ item.quantity }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reporting Period (YYYY-MM)</label>
+                    <input type="month" name="reporting_period" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Usage Count (Events)</label>
+                    <input type="number" name="usage_count" min="0" step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Licenses Used (Active Seats)</label>
+                    <input type="number" name="licenses_used" min="0" step="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Last Used Date</label>
+                    <input type="date" name="last_used">
+                </div>
+
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit">Save Usage</button>
+                </div>
+            </form>
+        </section>
+        {% endif %}
+
+        <section class="table-card">
+            <h2>Software Usage Records</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Software</th>
+                        <th>Assignment ID</th>
+                        <th>Assigned To</th>
+                        <th>Department</th>
+                        <th>Assigned Qty</th>
+                        <th>Usage Count</th>
+                        <th>Licenses Used</th>
+                        <th>Reporting Period</th>
+                        <th>Last Used</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in usage_records %}
+                    <tr>
+                        <td>{{ row.product_name }}</td>
+                        <td>{{ row.assignment_id }}</td>
+                        <td>{{ row.assigned_to }}</td>
+                        <td>{{ row.department_name }}</td>
+                        <td>{{ row.assigned_quantity }}</td>
+                        <td>{{ row.usage_count }}</td>
+                        <td>{{ row.licenses_used }}</td>
+                        <td>{{ row.reporting_period }}</td>
+                        <td>{{ row.last_used or 'Not provided' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9">No usage records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

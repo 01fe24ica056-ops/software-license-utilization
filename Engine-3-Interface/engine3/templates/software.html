@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Management - LicenseHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/software.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Software Management</h1>
+                <p>Manage your organization's software information</p>
+            </div>
+            <span class="user-label">{{ session.get('role') }}</span>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Software Inventory</h2>
+            <p>Add and manage software products used by your organization.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-card">
+            <h2>Add New Software</h2>
+
+            <form action="{{ url_for('engine3.software') }}" method="POST">
+
+                <div class="form-group">
+                    <label>Software Name</label>
+                    <input type="text" name="software_name"
+                           placeholder="Enter software name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Software Vendor</label>
+                    <input type="text" name="vendor"
+                           placeholder="Enter vendor name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Software Version</label>
+                    <input type="text" name="version"
+                           placeholder="Enter software version">
+                </div>
+
+                <div class="form-group">
+                    <label>Software Category</label>
+                    <select name="category" required>
+                        <option value="">Select category</option>
+                        <option value="Operating System">Operating System</option>
+                        <option value="Development Tools">Development Tools</option>
+                        <option value="Office Software">Office Software</option>
+                        <option value="Security Software">Security Software</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea name="description"
+                              placeholder="Enter software description"></textarea>
+                </div>
+
+                <button type="submit">Add Software</button>
+
+            </form>
+        </section>
+
+        <section class="table-card">
+            <h2>Software Records</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Software Name</th>
+                        <th>Vendor</th>
+                        <th>Version</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in software_records %}
+                    <tr>
+                        <td>{{ record.name }}</td>
+                        <td>{{ record.vendor }}</td>
+                        <td>{{ record.version or '-' }}</td>
+                        <td>{{ record.category }}</td>
+                        <td>
+                            <a href="{{ url_for('engine3.edit_software', software_id=record.id) }}">Edit</a>
+
+                            <form action="{{ url_for('engine3.delete_software', software_id=record.id) }}"
+                                  method="POST"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete this software?');">
+                                <button type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">No software records added yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

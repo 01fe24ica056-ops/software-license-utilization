@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - LicenseHub</title>
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<div class="dashboard-container">
+    {% include '_sidebar.html' %}
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>403 - Access Denied</h1>
+                <p>Role-Based Access Control</p>
+            </div>
+            <span class="user-label">{{ current_role or session.get('role') }}</span>
+        </header>
+
+        <section class="info-card">
+            <h2>Unauthorized Operation</h2>
+            <p>
+                Your current role (<strong>{{ current_role }}</strong>) does not have permission to access this page or action.
+            </p>
+            <p style="margin-top: 10px;">
+                Allowed roles: <strong>{{ required_roles|join(', ') }}</strong>
+            </p>
+            <p style="margin-top: 18px;">
+                <a href="{{ url_for('engine3.dashboard') }}" style="color:#1e40af; font-weight:600;">Return to Dashboard</a>
+            </p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

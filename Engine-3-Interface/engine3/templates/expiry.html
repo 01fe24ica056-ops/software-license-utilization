@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Tracking | LicenseHub</title>
+
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/expiry.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Expiry Tracking</h1>
+                <p>Monitor software license expiry dates</p>
+            </div>
+
+            <span class="user-label">
+                {{ session.get('role') }}
+            </span>
+        </header>
+
+        <!-- ROLE-BASED WELCOME SECTION -->
+        <section class="welcome">
+
+            {% if session.get('role') == 'Administrator' %}
+                <h2>Organization License Expiry Overview</h2>
+                <p>Monitor all software license expiry dates and renewal requirements across the organization.</p>
+
+            {% elif session.get('role') == 'License Manager' %}
+                <h2>License Renewal Monitoring</h2>
+                <p>Track upcoming and expired licenses and monitor renewal requirements.</p>
+
+            {% elif session.get('role') == 'Department Head' %}
+                <h2>Department License Expiry Overview</h2>
+                <p>Review expiry information for licenses used by your department.</p>
+
+            {% elif session.get('role') == 'Management' %}
+                <h2>Organization Renewal Overview</h2>
+                <p>Review organization-wide license expiry and renewal exposure.</p>
+            {% endif %}
+
+        </section>
+
+        <!-- EXPIRY SUMMARY -->
+        <section class="expiry-stats">
+
+            <div class="expiry-card">
+                <h3>Total Active Licenses</h3>
+                <h2>{{ active_count }}</h2>
+                <p>Currently active licenses</p>
+            </div>
+
+            <div class="expiry-card">
+                <h3>Expiring Soon</h3>
+                <h2>{{ expiring_count }}</h2>
+                <p>Licenses expiring within 30 days</p>
+            </div>
+
+            <div class="expiry-card">
+                <h3>Expired Licenses</h3>
+                <h2>{{ expired_count }}</h2>
+                <p>Licenses past expiry date</p>
+            </div>
+
+        </section>
+
+        <!-- EXPIRY NOTIFICATIONS -->
+        <section class="expiry-section">
+
+            <div class="section-heading">
+                <h2>Expiry Notifications</h2>
+                <p>Review upcoming renewals and expired licenses.</p>
+            </div>
+
+            {% if expiry_records %}
+                {% set ns = namespace(found=false) %}
+                {% for record in expiry_records %}
+                    {% if record.expiry_status in ['Expired', 'Expiring Soon'] %}
+                        {% set ns.found = true %}
+                        <div class="expiry-message">
+                            <div class="expiry-icon">📅</div>
+
+                            <h3>{{ record.software_name }}</h3>
+
+                            {% if record.expiry_status == 'Expired' %}
+                                <p>This license has expired. Renewal or review is required.</p>
+                            {% else %}
+                                <p>This license is expiring soon ({{ record.days_to_expiry }} day(s) remaining). Please review its renewal requirements.</p>
+                            {% endif %}
+
+                            <p>Expiry Date: {{ record.expiry_date }}</p>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                {% if not ns.found %}
+                    <div class="expiry-message">
+                        <div class="expiry-icon">✅</div>
+                        <h3>No Immediate Expiry Alerts</h3>
+                        <p>No licenses are currently expired or expiring within the next 30 days.</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="expiry-message">
+                    <div class="expiry-icon">📅</div>
+                    <h3>No Expiry Notifications</h3>
+                    <p>No license records are available yet.</p>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- EXPIRY RECORDS TABLE -->
+        <section class="expiry-section">
+
+            <div class="section-heading">
+                <h2>License Expiry Records</h2>
+                <p>View the expiry status of software licenses.</p>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Software Name</th>
+                            <th>License Type</th>
+                            <th>Purchase Date</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in expiry_records %}
+                            <tr>
+                                <td>{{ record.software_name }}</td>
+                                <td>{{ record.license_type }}</td>
+                                <td>{{ record.purchase_date }}</td>
+                                <td>
+                                    {{ record.expiry_date if record.expiry_date else 'Not specified' }}
+                                </td>
+                                <td>{{ record.expiry_status }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="empty-message">
+                                    No expiry records available yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

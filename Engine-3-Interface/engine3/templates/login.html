@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Software License Utilization System</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('engine3.static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="brand-section">
+
+            <div class="logo">
+                <span>SL</span>
+            </div>
+
+            <h1>LicenseHub</h1>
+
+            <h2>Software License<br>Utilization Reporting System</h2>
+
+            <p>
+                Monitor software licenses, track utilization
+                and manage license information through
+                one centralized platform.
+            </p>
+
+            <div class="brand-footer">
+                SOFTWARE LICENSE MANAGEMENT PORTAL
+            </div>
+
+        </div>
+
+        <div class="login-section">
+
+            <div class="login-card">
+
+                <h2>Welcome Back</h2>
+
+                <p class="subtitle">
+                    Sign in to access your account
+                </p>
+
+               <form method="POST" action="/login">
+                    <label>Username</label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+
+                    <label>Password</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <span
+                            id="togglePassword"
+                            onclick="togglePasswordVisibility()"
+                        >
+                            Show
+                        </span>
+
+                    </div>
+
+                    <button type="submit">Sign In</button>
+
+                </form>
+
+                <p class="message">{{ message }}</p>
+
+            </div>
+
+            <p class="security-text">
+                Authorized access only | License Management Portal
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Show / Hide Password -->
+    <script>
+        function togglePasswordVisibility() {
+
+            const password = document.getElementById("password");
+            const toggle = document.getElementById("togglePassword");
+
+            if (password.type === "password") {
+                password.type = "text";
+                toggle.textContent = "Hide";
+            } else {
+                password.type = "password";
+                toggle.textContent = "Show";
+            }
+
+        }
+    </script>
+
+</body>
+</html>

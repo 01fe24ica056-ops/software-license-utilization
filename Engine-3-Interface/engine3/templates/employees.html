@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees &amp; Departments - LicenseHub</title>
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/software.css') }}">
+</head>
+<body>
+<div class="dashboard-container">
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Employees &amp; Departments</h1>
+                <p>Manage organization departments and employee records</p>
+            </div>
+            <span class="user-label">{{ session.get('role') }}</span>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash-message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-card">
+            <h2>Add Department</h2>
+            <form method="POST" action="{{ url_for('engine3.employees') }}">
+                <input type="hidden" name="action" value="add_department">
+                <div class="form-group">
+                    <label>Department Name</label>
+                    <input type="text" name="department_name" placeholder="Enter department name" required>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit">Add Department</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="form-card">
+            <h2>Add Employee</h2>
+            <form method="POST" action="{{ url_for('engine3.employees') }}">
+                <input type="hidden" name="action" value="add_employee">
+                <div class="form-group">
+                    <label>Employee Name</label>
+                    <input type="text" name="employee_name" placeholder="Enter employee name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter employee email">
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department_id" required>
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.department_id }}">{{ dept.department_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="justify-content: flex-end;">
+                    <button type="submit">Add Employee</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="table-card">
+            <h2>Employee Directory</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees_list %}
+                    <tr>
+                        <td>{{ emp.employee_id }}</td>
+                        <td>{{ emp.employee_name }}</td>
+                        <td>{{ emp.email or '-' }}</td>
+                        <td>{{ emp.department_name }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No employees registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

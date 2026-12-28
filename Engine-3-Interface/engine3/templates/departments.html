@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Report - LicenseHub</title>
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('engine3.static', filename='css/reports.css') }}">
+</head>
+<body>
+<div class="dashboard-container">
+    {% include '_sidebar.html' %}
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Department License Report</h1>
+                <p>Department-wise active license allocation summary</p>
+            </div>
+            <span class="user-label">{{ session.get('role') }}</span>
+        </header>
+
+        <section class="report-section">
+            <div class="section-heading">
+                <h2>Department Allocation Overview</h2>
+                <p>Total assignments and active allocated license seats per department.</p>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total Assignments</th>
+                            <th>Active Allocated Licenses</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in department_rows %}
+                        <tr>
+                            <td>{{ item.department_name }}</td>
+                            <td>{{ item.total_assignments }}</td>
+                            <td>{{ item.allocated_qty }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="empty-message">No departments found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

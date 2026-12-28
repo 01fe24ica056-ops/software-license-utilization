@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - LicenseHub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('engine3.static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    {% include '_sidebar.html' %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Software License Utilization Overview</p>
+            </div>
+
+            <span class="user-label">
+                {{ session.get('role') }}
+            </span>
+
+        </header>
+
+        <!-- Welcome Section -->
+        <section class="welcome">
+
+            {% if session.get('role') == 'Administrator' %}
+
+                <h2>Welcome, Administrator!</h2>
+                <p>
+                    Manage software licenses and monitor
+                    your organization's license utilization.
+                </p>
+
+            {% elif session.get('role') == 'License Manager' %}
+
+                <h2>Welcome, License Manager!</h2>
+                <p>
+                    Monitor license usage, availability
+                    and upcoming license expiry.
+                </p>
+
+            {% elif session.get('role') == 'Department Head' %}
+
+                <h2>Welcome, Department Head!</h2>
+                <p>
+                    View license utilization and expiry information
+                    for {{ department_name }}.
+                </p>
+
+            {% elif session.get('role') == 'Management' %}
+
+                <h2>Welcome, Management!</h2>
+                <p>
+                    Review organizational license utilization,
+                    availability and expenditure.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Statistics Cards -->
+        <section class="stats-grid">
+
+            {% if session.get('role') == 'Administrator' %}
+
+                <div class="stat-card">
+                    <h3>Total Purchased Licenses</h3>
+                    <p>{{ summary.total_purchased }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Licenses in Use</h3>
+                    <p>{{ summary.total_in_use }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Unused Licenses</h3>
+                    <p>{{ summary.total_unused }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Utilization Percentage</h3>
+                    <p>{{ summary.overall_utilization_percentage }}%</p>
+                </div>
+
+            {% elif session.get('role') == 'License Manager' %}
+
+                <div class="stat-card">
+                    <h3>Total Licenses Managed</h3>
+                    <p>{{ summary.total_licenses }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Licenses in Use</h3>
+                    <p>{{ summary.total_in_use }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Unused Licenses</h3>
+                    <p>{{ summary.total_unused }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Upcoming Expiry</h3>
+                    <p>{{ summary.expiring_soon_license_count }}</p>
+                </div>
+
+            {% elif session.get('role') == 'Department Head' %}
+
+                <div class="stat-card">
+                    <h3>Department Licenses</h3>
+                    <p>{{ summary.total_assigned }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Licenses in Use</h3>
+                    <p>{{ summary.total_in_use }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Unused Assigned Licenses</h3>
+                    <p>{{ summary.total_unused }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Utilization Percentage</h3>
+                    <p>{{ summary.overall_utilization_percentage }}%</p>
+                </div>
+
+            {% elif session.get('role') == 'Management' %}
+
+                <div class="stat-card">
+                    <h3>Total Purchased Licenses</h3>
+                    <p>{{ summary.total_purchased }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Overall Utilization</h3>
+                    <p>{{ summary.overall_utilization_percentage }}%</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Unused Licenses</h3>
+                    <p>{{ summary.total_unused }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>License Expenditure</h3>
+                    <p>₹{{ "{:,.2f}".format(expenditure) }}</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Dashboard Information -->
+        <section class="dashboard-bottom">
+
+            {% if session.get('role') == 'Administrator' %}
+
+                <div class="info-card">
+                    <h2>License Utilization</h2>
+                    <p>
+                        Total assigned licenses:
+                        <strong>{{ summary.total_assigned }}</strong>
+                    </p>
+                    <p>
+                        Overall utilization:
+                        <strong>{{ summary.overall_utilization_percentage }}%</strong>
+                    </p>
+                    <p>
+                        Underutilized licenses:
+                        <strong>{{ summary.underutilized_license_count }}</strong>
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <h2>License Expiry</h2>
+                    <p>
+                        Expired licenses:
+                        <strong>{{ summary.expired_license_count }}</strong>
+                    </p>
+                    <p>
+                        Licenses expiring soon:
+                        <strong>{{ summary.expiring_soon_license_count }}</strong>
+                    </p>
+                </div>
+
+            {% elif session.get('role') == 'License Manager' %}
+
+                <div class="info-card">
+                    <h2>License Monitoring</h2>
+                    <p>
+                        Available licenses:
+                        <strong>{{ summary.total_available }}</strong>
+                    </p>
+                    <p>
+                        Underutilized licenses:
+                        <strong>{{ summary.underutilized_license_count }}</strong>
+                    </p>
+                    <p>
+                        Completely unused licenses:
+                        <strong>{{ summary.unused_license_count }}</strong>
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <h2>Expiry Monitoring</h2>
+                    <p>
+                        Expired licenses:
+                        <strong>{{ summary.expired_license_count }}</strong>
+                    </p>
+                    <p>
+                        Upcoming expiry:
+                        <strong>{{ summary.expiring_soon_license_count }}</strong>
+                    </p>
+                </div>
+
+            {% elif session.get('role') == 'Department Head' %}
+
+                <div class="info-card">
+                    <h2>Department Utilization</h2>
+                    <p>
+                        Department:
+                        <strong>{{ department_name }}</strong>
+                    </p>
+                    <p>
+                        Active assigned licenses:
+                        <strong>{{ summary.total_assigned }}</strong>
+                    </p>
+                    <p>
+                        Utilization:
+                        <strong>{{ summary.overall_utilization_percentage }}%</strong>
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <h2>Department License Expiry</h2>
+                    <p>
+                        Expired licenses:
+                        <strong>{{ summary.expired_license_count }}</strong>
+                    </p>
+                    <p>
+                        Licenses expiring soon:
+                        <strong>{{ summary.expiring_soon_license_count }}</strong>
+                    </p>
+                </div>
+
+            {% elif session.get('role') == 'Management' %}
+
+                <div class="info-card">
+                    <h2>Organization Utilization Summary</h2>
+                    <p>
+                        Total assigned licenses:
+                        <strong>{{ summary.total_assigned }}</strong>
+                    </p>
+                    <p>
+                        Available licenses:
+                        <strong>{{ summary.total_available }}</strong>
+                    </p>
+                    <p>
+                        Overall utilization:
+                        <strong>{{ summary.overall_utilization_percentage }}%</strong>
+                    </p>
+                </div>
+
+                <div class="info-card">
+                    <h2>License Expenditure Summary</h2>
+                    <p>
+                        Total license expenditure:
+                        <strong>₹{{ "{:,.2f}".format(expenditure) }}</strong>
+                    </p>
+                    <p>
+                        Expired licenses:
+                        <strong>{{ summary.expired_license_count }}</strong>
+                    </p>
+                    <p>
+                        Upcoming renewals:
+                        <strong>{{ summary.expiring_soon_license_count }}</strong>
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
