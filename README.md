@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Software License Utilization Reporting System (LicenseHub)
 
 A centralized web application for tracking software products, license purchases, department/employee allocations, actual usage, utilization rates, expenditure, and upcoming expirations with role-based access control.
@@ -32,3 +33,7 @@ A centralized web application for tracking software products, license purchases,
    ```
 5. Open `http://127.0.0.1:5000` in your browser.
    - If no users exist yet, visit `http://127.0.0.1:5000/setup-admin` to create the initial Administrator account.
+=======
+# software-license-utilization
+software-license-utilization
+>>>>>>> 3b47cd7af3b35577caea50545d0edbd74da89f67
